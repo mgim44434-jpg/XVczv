@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>국악 장단 창작 프로그램</title>
+
+<style>
+body {
+    margin:0;
+    font-family: sans-serif;
+    background:#f4f6ff;
+    text-align:center;
+}
+
+h1 {
+    padding:20px;
+    color:#2b4cff;
+}
+
+.screen {
+    display:none;
+    padding:20px;
+}
+
+.active {
+    display:block;
+}
+
+button {
+    padding:20px;
+    margin:10px;
+    font-size:22px;
+    border:none;
+    border-radius:12px;
+    background:#2b4cff;
+    color:white;
+}
+
+.bigBtn {
+    font-size:28px;
+    padding:30px 40px;
+}
+
+.noteBtn {
+    width:180px;
+    height:120px;
+    font-size:26px;
+}
+
+#pattern {
+    font-size:28px;
+    margin-top:20px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🎵 나만의 국악 장단 만들기</h1>
+
+<!-- 1️⃣ 시작 화면 -->
+<div id="start" class="screen active">
+    <button class="bigBtn" onclick="goCreate()">나만의 장단 만들기</button>
+</div>
+
+<!-- 2️⃣ 제작 화면 -->
+<div id="create" class="screen">
+
+    <div>
+        <button class="noteBtn" onclick="add('덩','J1')">덩</button>
+        <button class="noteBtn" onclick="add('기덕','J2')">기덕</button>
+        <button class="noteBtn" onclick="add('쿵','J3')">쿵</button>
+        <button class="noteBtn" onclick="add('더러러러','J4')">더러러러</button>
+        <button class="noteBtn" onclick="add('덕','J5')">덕</button>
+    </div>
+
+    <div id="pattern">현재 장단: </div>
+
+    <button onclick="play()">재생</button>
+    <button onclick="resetAll()">초기화</button>
+
+    <h2 id="result"></h2>
+
+</div>
+
+<script>
+
+let pattern = [];
+
+// 화면 전환
+function goCreate(){
+    document.getElementById("start").classList.remove("active");
+    document.getElementById("create").classList.add("active");
+}
+
+// 추가
+function add(name, file){
+    pattern.push(file);
+    document.getElementById("pattern").innerText =
+        "현재 장단: " + pattern.join(" - ");
+}
+
+// 소리
+function playSound(file){
+    const audio = new Audio("./" + file + ".wav");
+    audio.play();
+}
+
+// 순차 재생
+function play(){
+    let i = 0;
+
+    function next(){
+        if(i >= pattern.length) {
+            checkPattern();
+            return;
+        }
+
+        playSound(pattern[i]);
+        i++;
+        setTimeout(next, 700);
+    }
+
+    next();
+}
+
+// 초기화
+function resetAll(){
+    pattern = [];
+    document.getElementById("pattern").innerText = "현재 장단:";
+    document.getElementById("result").innerText = "";
+}
+
+// 장단 판별
+function checkPattern(){
+
+    const str = pattern.join("-");
+
+    let result = "";
+
+    if(str.includes("J2") && str.includes("J3")){
+        result = "👉 자진모리 장단일 가능성이 있습니다.";
+    }
+    else if(str.includes("J1") && str.includes("J4")){
+        result = "👉 굿거리 장단과 유사합니다.";
+    }
+    else if(pattern.length <= 3){
+        result = "👉 세마치 느낌의 짧은 장단입니다.";
+    }
+    else {
+        result = "👉 자유 창작 장단입니다.";
+    }
+
+    document.getElementById("result").innerText = result;
+}
+
+</script>
+
+</body>
+</html>
